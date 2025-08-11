@@ -37,7 +37,6 @@
 </head>
 <body class="bg-gray-50 font-sans">
   <div id="app" class="min-h-screen flex flex-col">
-    <!-- Header -->
     <header class="gradient-bg text-white shadow-lg">
       <div class="container mx-auto px-4 py-6">
         <div class="flex justify-between items-center">
@@ -59,13 +58,9 @@
         </div>
       </div>
     </header>
-
-    <!-- Main Content -->
     <main class="flex-grow container mx-auto px-4 py-8">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- Summary Cards -->
         <div class="lg:col-span-1 space-y-6">
-          <!-- Balance Card -->
           <div class="bg-white rounded-xl shadow-md p-6">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-semibold text-gray-700">Current Balance</h2>
@@ -82,8 +77,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Add Transaction Form -->
           <div class="bg-white rounded-xl shadow-md p-6">
             <h2 class="text-lg font-semibold text-gray-700 mb-4">Add Transaction</h2>
             <form id="transaction-form">
@@ -128,10 +121,7 @@
             </form>
           </div>
         </div>
-
-        <!-- Charts and Transactions -->
         <div class="lg:col-span-2 space-y-6">
-          <!-- Charts Section -->
           <div class="bg-white rounded-xl shadow-md p-6">
             <div class="flex justify-between items-center mb-4">
               <h2 class="text-lg font-semibold text-gray-700">Expense Analytics</h2>
@@ -151,8 +141,6 @@
               </div>
             </div>
           </div>
-
-          <!-- Filters and Transactions -->
           <div class="bg-white rounded-xl shadow-md p-6">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
               <h2 class="text-lg font-semibold text-gray-700 mb-2 md:mb-0">Transaction History</h2>
@@ -195,7 +183,6 @@
                   </tr>
                 </thead>
                 <tbody id="transactions-container" class="bg-white divide-y divide-gray-200">
-                  <!-- Transactions will be inserted here -->
                 </tbody>
               </table>
             </div>
@@ -203,8 +190,6 @@
         </div>
       </div>
     </main>
-
-    <!-- Footer -->
     <footer class="bg-white border-t border-gray-200 py-6">
       <div class="container mx-auto px-4">
         <div class="flex flex-col md:flex-row justify-between items-center">
@@ -220,7 +205,6 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      // Initialize Firebase (replace with your config)
       const firebaseConfig = {
         apiKey: "AIzaSyDX9vwR7QuGq56bkWQ5lh6fJKPY9moj9wE",
         authDomain: "expense-tracker-demo-12345.firebaseapp.com",
@@ -233,8 +217,6 @@
       let app;
       let db;
       let useLocalStorage = true;
-      
-      // Check if Firebase should be initialized
       if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
         app = firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
@@ -242,8 +224,6 @@
         document.getElementById('storage-mode').textContent = 'Firebase';
         document.getElementById('storage-toggle').checked = false;
       }
-      
-      // UI Elements
       const form = document.getElementById('transaction-form');
       const descriptionInput = document.getElementById('description');
       const amountInput = document.getElementById('amount');
@@ -261,14 +241,9 @@
       const storageToggle = document.getElementById('storage-toggle');
       const storageModeDisplay = document.getElementById('storage-mode');
       
-      // Charts
       let categoryChart;
       let timeSeriesChart;
-      
-      // Initialize date picker with today's date
       dateInput.valueAsDate = new Date();
-      
-      // Storage toggle
       storageToggle.addEventListener('change', function() {
         if (app) {
           useLocalStorage = !useLocalStorage;
@@ -279,8 +254,6 @@
           alert('Firebase not configured. Using Local Storage only.');
         }
       });
-      
-      // Form submission
       form.addEventListener('submit', function(e) {
         e.preventDefault();
         
@@ -300,8 +273,6 @@
           dateInput.valueAsDate = new Date();
         }
       });
-      
-      // Filter change handlers
       [filterType, filterCategory, filterPeriod, chartPeriod].forEach(filter => {
         filter.addEventListener('change', function() {
           if (filter === chartPeriod) {
@@ -311,8 +282,6 @@
           }
         });
       });
-      
-      // Function to add transaction
       function addTransaction(transaction) {
         if (useLocalStorage) {
           addToLocalStorage(transaction);
@@ -320,8 +289,6 @@
           addToFirebase(transaction);
         }
       }
-      
-      // Local Storage functions
       function addToLocalStorage(transaction) {
         const transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
         transactions.push(transaction);
@@ -339,8 +306,6 @@
         localStorage.setItem('transactions', JSON.stringify(transactions));
         loadTransactions();
       }
-      
-      // Firebase functions
       function addToFirebase(transaction) {
         db.collection('transactions').add(transaction)
           .then(() => loadTransactions())
@@ -366,8 +331,6 @@
           .then(() => loadTransactions())
           .catch(error => console.error('Error removing document: ', error));
       }
-      
-      // UI Update functions
       function updateBalance(totalIncome, totalExpenses) {
         const balance = totalIncome - totalExpenses;
         balanceDisplay.textContent = `$${balance.toFixed(2)}`;
@@ -384,21 +347,19 @@
       }
       
       function updateUI(transactions) {
-        // Clear existing transactions
+       
         transactionsContainer.innerHTML = '';
         
         let totalIncome = 0;
         let totalExpenses = 0;
         
         transactions.forEach(transaction => {
-          // Calculate totals
+          
           if (transaction.type === 'income') {
             totalIncome += transaction.amount;
           } else {
             totalExpenses += transaction.amount;
           }
-          
-          // Create transaction row
           const row = document.createElement('tr');
           row.className = 'transaction-item';
           row.setAttribute('data-id', transaction.id);
@@ -431,11 +392,7 @@
           
           transactionsContainer.appendChild(row);
         });
-        
-        // Update balance displays
         updateBalance(totalIncome, totalExpenses);
-        
-        // Add event listeners to delete buttons
         document.querySelectorAll('.delete-btn').forEach(button => {
           button.addEventListener('click', function() {
             const id = this.getAttribute('data-id');
@@ -446,12 +403,8 @@
             }
           });
         });
-        
-        // Update charts
         updateCharts(transactions);
       }
-      
-      // Helper functions
       function formatCategory(category) {
         return category.charAt(0).toUpperCase() + category.slice(1);
       }
@@ -473,18 +426,12 @@
       
       function filterTransactions(transactions) {
         let filtered = [...transactions];
-        
-        // Filter by type
         if (filterType.value !== 'all') {
           filtered = filtered.filter(t => t.type === filterType.value);
         }
-        
-        // Filter by category
         if (filterCategory.value !== 'all') {
           filtered = filtered.filter(t => t.category === filterCategory.value);
         }
-        
-        // Filter by period
         const now = new Date();
         switch (filterPeriod.value) {
           case 'today':
@@ -541,10 +488,7 @@
         
         return filtered;
       }
-      
-      // Chart functions
       function initializeCharts() {
-        // Category Chart
         const categoryCtx = document.getElementById('category-chart').getContext('2d');
         categoryChart = new Chart(categoryCtx, {
           type: 'doughnut',
@@ -580,8 +524,6 @@
             cutout: '70%'
           }
         });
-        
-        // Time Series Chart
         const timeSeriesCtx = document.getElementById('time-series-chart').getContext('2d');
         timeSeriesChart = new Chart(timeSeriesCtx, {
           type: 'line',
@@ -656,8 +598,6 @@
         }
         
         const chartTransactions = getFilteredTransactionsForCharts(transactions);
-        
-        // Update Category Chart
         const categoryData = {};
         chartTransactions.forEach(t => {
           if (t.type === 'expense') {
@@ -674,8 +614,6 @@
         categoryChart.data.labels = categoryLabels;
         categoryChart.data.datasets[0].data = categoryValues;
         categoryChart.update();
-        
-        // Update Time Series Chart
         const timeSeriesData = {};
         chartTransactions.forEach(t => {
           const date = new Date(t.date).toISOString().split('T')[0];
@@ -694,8 +632,6 @@
         timeSeriesChart.data.datasets[1].data = expenseData;
         timeSeriesChart.update();
       }
-      
-      // Load transactions based on current storage mode
       function loadTransactions() {
         if (useLocalStorage) {
           const transactions = getFromLocalStorage();
@@ -706,8 +642,6 @@
           });
         }
       }
-      
-      // Initialize the app
       initializeCharts();
       loadTransactions();
     });
